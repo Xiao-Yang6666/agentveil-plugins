@@ -1,0 +1,124 @@
+{
+  "id": "community-cookie-sync",
+  "name": "Cookie 会话同步套件",
+  "version": "1.0.0",
+  "author": "AgentVeil Community",
+  "description": "面向多账号运营的零依赖 Cookie 导入校验与会话状态检测工具集，支持通过 MCP 调用。",
+  "icon": "cookie",
+  "scope": "project",
+  "runtime": "declarative",
+  "plugin_type": "suite",
+  "category": "login",
+  "tags": ["cookie", "session", "login", "mcp"],
+  "show_browser": true,
+  "permissions": ["profiles:launch", "browser:cdp", "secrets:redact"],
+  "menus": [
+    { "slot": "project_menu", "label": "Cookie 同步套件", "icon": "cookie" },
+    { "slot": "profile_action", "label": "同步 Cookie 会话", "icon": "cookie" }
+  ],
+  "inputs": [],
+  "nodes": [],
+  "actions": [
+    {
+      "id": "inject-and-verify",
+      "name": "注入并校验登录态",
+      "description": "打开目标站点并注入 Cookie，随后刷新页面并检查当前标题与 URL。",
+      "runtime": "declarative",
+      "show_browser": true,
+      "inputs": [
+        {
+          "key": "target_url",
+          "label": "目标站点地址",
+          "type": "url",
+          "required": true,
+          "default": "https://example.com",
+          "placeholder": "https://example.com"
+        },
+        {
+          "key": "cookies",
+          "label": "Cookie 内容",
+          "type": "secret_textarea",
+          "required": true,
+          "default": "",
+          "placeholder": "JSON 数组或 k1=v1; k2=v2",
+          "description": "敏感信息自动脱敏，不会出现在运行日志中。"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "open-site",
+          "type": "goto",
+          "title": "打开目标站点",
+          "url": "{{inputs.target_url}}"
+        },
+        {
+          "id": "apply-cookies",
+          "type": "set_cookies",
+          "title": "注入 Cookie",
+          "url": "{{inputs.target_url}}",
+          "cookies": "{{inputs.cookies}}"
+        },
+        {
+          "id": "reload-site",
+          "type": "goto",
+          "title": "刷新验证页面",
+          "url": "{{inputs.target_url}}"
+        },
+        {
+          "id": "read-status",
+          "type": "eval",
+          "title": "读取页面标题与登录路径",
+          "expression": "({ title: document.title, url: location.href, cookie_count: document.cookie ? document.cookie.split(';').length : 0 })"
+        }
+      ],
+      "mcp_exposed": true,
+      "mcp_description": "向指定浏览器环境注入 Cookie 并刷新校验页面状态"
+    },
+    {
+      "id": "extract-session-info",
+      "name": "采集当前会话摘要",
+      "description": "快速查看目标站点的当前页面地址、标题与本地 Cookie 键名数量（不回传明文值）。",
+      "runtime": "declarative",
+      "show_browser": false,
+      "inputs": [
+        {
+          "key": "target_url",
+          "label": "目标站点地址",
+          "type": "url",
+          "required": true,
+          "default": "https://example.com",
+          "placeholder": "https://example.com"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "goto-target",
+          "type": "goto",
+          "title": "打开目标页面",
+          "url": "{{inputs.target_url}}"
+        },
+        {
+          "id": "probe-session",
+          "type": "eval",
+          "title": "统计会话键名",
+          "expression": "({ title: document.title, url: location.href, keys: document.cookie ? document.cookie.split(';').map(s => s.split('=')[0].trim()).filter(Boolean) : [] })"
+        }
+      ],
+      "mcp_exposed": true,
+      "mcp_description": "读取指定浏览器环境当前页面的 Cookie 键名与标题摘要（脱敏）"
+    }
+  ],
+  "mcp": {
+    "exposed": true,
+    "description": "Cookie 会话同步与脱敏检测工具集"
+  },
+  "store_meta": {
+    "source": "community",
+    "verified": true,
+    "downloads": 0,
+    "stars": 0,
+    "rating": 5.0,
+    "heat_score": 100,
+    "rank_tier": "featured"
+  }
+}

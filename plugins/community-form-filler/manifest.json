@@ -1,0 +1,78 @@
+{
+  "id": "community-form-filler",
+  "name": "通用表单填充助手",
+  "version": "1.0.0",
+  "author": "AgentVeil Community",
+  "description": "按选择器自动填入指定内容并停在人工确认检查点，适合需要人工二次核验或滑块验证的流程。",
+  "icon": "puzzle",
+  "scope": "project",
+  "runtime": "declarative",
+  "plugin_type": "workflow",
+  "category": "automation",
+  "tags": ["form", "automation", "checkpoint"],
+  "show_browser": true,
+  "permissions": ["profiles:launch", "browser:cdp"],
+  "menus": [
+    { "slot": "project_menu", "label": "表单填充助手", "icon": "puzzle" }
+  ],
+  "inputs": [
+    {
+      "key": "target_url",
+      "label": "表单页面地址",
+      "type": "url",
+      "required": true,
+      "default": "https://example.com",
+      "placeholder": "https://example.com/form"
+    },
+    {
+      "key": "selector",
+      "label": "输入框选择器",
+      "type": "text",
+      "required": true,
+      "default": "input",
+      "placeholder": "例如 input[name='q']"
+    },
+    {
+      "key": "value",
+      "label": "待填充文本",
+      "type": "text",
+      "required": true,
+      "default": "",
+      "placeholder": "输入要自动填写的内容"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "open-form",
+      "type": "goto",
+      "title": "打开表单页面",
+      "url": "{{inputs.target_url}}"
+    },
+    {
+      "id": "fill-field",
+      "type": "fill",
+      "title": "填充目标输入框",
+      "selector": "{{inputs.selector}}",
+      "value": "{{inputs.value}}"
+    },
+    {
+      "id": "manual-confirm",
+      "type": "checkpoint",
+      "title": "人工核验检查点",
+      "message": "已完成自动填充，请在浏览器窗口核对表单内容并决定是否继续提交。"
+    }
+  ],
+  "mcp": {
+    "exposed": false,
+    "description": "打开网页自动填写指定表单项并等待人工确认"
+  },
+  "store_meta": {
+    "source": "community",
+    "verified": true,
+    "downloads": 0,
+    "stars": 0,
+    "rating": 4.8,
+    "heat_score": 70,
+    "rank_tier": "community"
+  }
+}

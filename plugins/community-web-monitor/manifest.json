@@ -1,0 +1,80 @@
+{
+  "id": "community-web-monitor",
+  "name": "网页关键词巡检采集",
+  "version": "1.0.0",
+  "author": "AgentVeil Community",
+  "description": "访问指定页面后等待目标区域加载，提取标题、正文摘要与关键词命中结果。",
+  "icon": "terminal",
+  "scope": "project",
+  "runtime": "declarative",
+  "plugin_type": "workflow",
+  "category": "scrape",
+  "tags": ["scrape", "monitor", "extract", "cdp"],
+  "show_browser": false,
+  "permissions": ["profiles:launch", "browser:cdp"],
+  "menus": [
+    { "slot": "project_menu", "label": "网页巡检采集", "icon": "terminal" },
+    { "slot": "profile_action", "label": "巡检当前网页", "icon": "terminal" }
+  ],
+  "inputs": [
+    {
+      "key": "target_url",
+      "label": "巡检目标网址",
+      "type": "url",
+      "required": true,
+      "default": "https://example.com",
+      "placeholder": "https://example.com"
+    },
+    {
+      "key": "selector",
+      "label": "目标元素选择器",
+      "type": "text",
+      "required": false,
+      "default": "body",
+      "placeholder": "例如 main, h1, .price"
+    },
+    {
+      "key": "keyword",
+      "label": "匹配关键词（可选）",
+      "type": "text",
+      "required": false,
+      "default": "",
+      "placeholder": "输入需要检测的关键词"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "goto-page",
+      "type": "goto",
+      "title": "打开巡检页面",
+      "url": "{{inputs.target_url}}"
+    },
+    {
+      "id": "extract-text",
+      "type": "extract",
+      "title": "提取目标元素内容",
+      "selector": "{{inputs.selector}}",
+      "optional": true
+    },
+    {
+      "id": "inspect-keyword",
+      "type": "eval",
+      "title": "检查标题与关键词命中",
+      "expression": "({ title: document.title, url: location.href, matched: '{{inputs.keyword}}' ? document.body.innerText.includes('{{inputs.keyword}}') : true, snippet: (document.body.innerText || '').slice(0, 300) })"
+    }
+  ],
+  "mcp": {
+    "exposed": true,
+    "tool_name": "plugin_web_monitor",
+    "description": "打开网页并提取正文摘要与关键词命中状态"
+  },
+  "store_meta": {
+    "source": "community",
+    "verified": true,
+    "downloads": 0,
+    "stars": 0,
+    "rating": 4.9,
+    "heat_score": 85,
+    "rank_tier": "featured"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "community-social-kit",
+  "name": "自媒体运营工具集",
+  "version": "1.0.0",
+  "author": "AgentVeil Community",
+  "description": "多子工具插件开发范例（suite 形态），包含页面指标采集与创作者后台直达两个可独立调用的动作。",
+  "icon": "blocks",
+  "scope": "project",
+  "runtime": "declarative",
+  "plugin_type": "suite",
+  "category": "ops",
+  "tags": ["suite", "ops", "creator", "template"],
+  "show_browser": true,
+  "permissions": ["profiles:launch", "browser:cdp"],
+  "menus": [
+    { "slot": "project_menu", "label": "自媒体工具集", "icon": "blocks" }
+  ],
+  "inputs": [],
+  "nodes": [],
+  "actions": [
+    {
+      "id": "fetch-page-metrics",
+      "name": "采集页面基础指标",
+      "description": "打开作品或主页链接，读取标题、链接数、图片数与正文长度。",
+      "runtime": "declarative",
+      "show_browser": false,
+      "inputs": [
+        {
+          "key": "target_url",
+          "label": "页面网址",
+          "type": "url",
+          "required": true,
+          "default": "https://example.com"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "goto-metrics",
+          "type": "goto",
+          "title": "访问目标页面",
+          "url": "{{inputs.target_url}}"
+        },
+        {
+          "id": "collect-metrics",
+          "type": "eval",
+          "title": "统计页面指标",
+          "expression": "({ title: document.title, url: location.href, links: document.links.length, images: document.images.length, text_len: (document.body.innerText || '').length })"
+        }
+      ],
+      "mcp_exposed": true,
+      "mcp_description": "访问目标网页并采集基础 DOM 指标"
+    },
+    {
+      "id": "open-creator-center",
+      "name": "直达创作者后台",
+      "description": "打开指定平台的创作者工作台地址并暂停等待人工操作。",
+      "runtime": "declarative",
+      "show_browser": true,
+      "inputs": [
+        {
+          "key": "portal_url",
+          "label": "后台地址",
+          "type": "url",
+          "required": true,
+          "default": "https://example.com"
+        }
+      ],
+      "nodes": [
+        {
+          "id": "goto-portal",
+          "type": "goto",
+          "title": "打开创作者后台",
+          "url": "{{inputs.portal_url}}"
+        },
+        {
+          "id": "wait-operator",
+          "type": "checkpoint",
+          "title": "等待人工操作完成",
+          "message": "已打开后台页面，请在浏览器中完成发布或查看数据后点击继续。"
+        }
+      ],
+      "mcp_exposed": false
+    }
+  ],
+  "mcp": {
+    "exposed": true,
+    "description": "自媒体运营多工具插件范例"
+  },
+  "store_meta": {
+    "source": "community",
+    "verified": true,
+    "downloads": 0,
+    "stars": 0,
+    "rating": 4.9,
+    "heat_score": 90,
+    "rank_tier": "featured"
+  }
+}
