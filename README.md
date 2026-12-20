@@ -56,4 +56,4 @@ agentveil-plugins/
 
 ## 开源许可
 
-本仓库默认使用 [MIT License](./LICENSE)。各第三方插件作者在各自目录中可补充独立说明。
+本仓库默认使用 [MIT + NO CLAUDE License (MITNC-1.0)](./LICENSE)。各第三方插件作者在各自目录中可补充独立说明。
